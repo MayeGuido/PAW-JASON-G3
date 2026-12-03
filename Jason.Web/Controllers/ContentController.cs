@@ -132,7 +132,29 @@ public class ContentController : Controller
             }
         }
 
-        return cards.OrderByDescending(c => c.Item.CreatedAt).ToList();
+        return Interleave(cards);
+    }
+
+    // Se alternan las fuentes (primero la ficha más reciente de cada una) para que una fuente con
+    // muchas fichas no ocupe toda la pantalla, que solo muestra las primeras.
+    private static List<ContentCardViewModel> Interleave(List<ContentCardViewModel> cards)
+    {
+        List<Queue<ContentCardViewModel>> queues = cards
+            .GroupBy(card => card.SourceId)
+            .Select(group => new Queue<ContentCardViewModel>(group.OrderByDescending(card => card.Item.CreatedAt)))
+            .OrderByDescending(queue => queue.Peek().Item.CreatedAt)
+            .ToList();
+
+        List<ContentCardViewModel> result = new(cards.Count);
+        while (queues.Count > 0)
+        {
+            foreach (Queue<ContentCardViewModel> queue in queues)
+                result.Add(queue.Dequeue());
+
+            queues.RemoveAll(queue => queue.Count == 0);
+        }
+
+        return result;
     }
 
     private List<ContentCardViewModel> ToSavedCards(IReadOnlyList<SourceItemDto> savedItems)

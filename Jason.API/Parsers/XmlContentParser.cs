@@ -37,6 +37,12 @@ public class XmlContentParser : IContentParser
                 string? mediaUrl = media?.Attribute("url")?.Value;
                 string? mediaType = media?.Attribute("type")?.Value;
 
+                // Muchos RSS traen la imagen en <media:thumbnail url="...">
+                string? thumbnailUrl = FindChild(xmlItem, "thumbnail")?.Attribute("url")?.Value;
+                string kind = ContentParserUtilities.NormalizeMediaType(mediaType, mediaUrl ?? url);
+                bool isPlayable = kind == MediaTypes.Audio || kind == MediaTypes.Video;
+                bool isPicture = kind == MediaTypes.Image || kind == MediaTypes.Gif;
+
                 if (string.IsNullOrWhiteSpace(originalId))
                     originalId = url ?? ContentParserUtilities.StableId(xmlItem.ToString());
                 if (string.IsNullOrWhiteSpace(title))
@@ -46,12 +52,13 @@ public class XmlContentParser : IContentParser
                 {
                     Id = ContentParserUtilities.UniqueId(originalId, usedIds),
                     Title = title.Trim(),
-                    MediaType = ContentParserUtilities.NormalizeMediaType(mediaType, mediaUrl ?? url),
+                    MediaType = kind,
                     CreatedAt = ContentParserUtilities.ParseDate(
                         ChildValue(xmlItem, "pubDate", "published", "updated", "date"), capturedAt),
                     Category = ContentParserUtilities.NormalizeCategory(category, source),
-                    Url = url,
-                    Thumbnail = mediaUrl,
+                    // Un audio o video apunta al archivo, así la tarjeta lo puede reproducir
+                    Url = isPlayable && mediaUrl != null ? mediaUrl : url,
+                    Thumbnail = thumbnailUrl ?? (isPicture ? mediaUrl : null),
                     Description = string.IsNullOrWhiteSpace(description) ? null : description,
                     Data = JsonSerializer.SerializeToElement(ElementToDictionary(xmlItem))
                 };

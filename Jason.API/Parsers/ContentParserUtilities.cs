@@ -37,6 +37,51 @@ internal static class ContentParserUtilities
     }
 
 
+    // Lee la dirección de una imagen o de un archivo. Algunas APIs la guardan como texto ("image": "https://...")
+    // y otras dentro de un objeto ("image": { "medium": "...", "original": "..." }).
+    public static string? ReadMediaUrl(JsonElement item, params string[] possibleNames)
+    {
+        foreach (string name in possibleNames)
+        {
+            JsonElement value;
+            if (TryFindProperty(item, new[] { name }, out value))
+            {
+                string? found = FindUrl(value, 0);
+                if (found != null)
+                    return found;
+            }
+        }
+
+        return null;
+    }
+
+    private static string? FindUrl(JsonElement value, int depth)
+    {
+        if (value.ValueKind == JsonValueKind.String)
+        {
+            string? text = value.GetString();
+            bool isWebUrl = Uri.TryCreate(text, UriKind.Absolute, out Uri? uri)
+                && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
+            return isWebUrl ? text : null;
+        }
+
+        if (value.ValueKind != JsonValueKind.Object || depth >= 3)
+            return null;
+
+        foreach (string name in new[] { "medium", "web", "original", "large", "url", "src", "small" })
+        {
+            JsonElement inner;
+            if (TryFindProperty(value, new[] { name }, out inner))
+            {
+                string? found = FindUrl(inner, depth + 1);
+                if (found != null)
+                    return found;
+            }
+        }
+
+        return null;
+    }
+
     //Bueno este metodo lee la fecha 
     public static DateTime ReadDate(JsonElement item, DateTime fallback, params string[] possibleNames)
     {
@@ -169,6 +214,18 @@ internal static class ContentParserUtilities
             || sourceText.Contains("library"))
             return "libros";
 
+        if (sourceText.Contains("music") || sourceText.Contains("musica") || sourceText.Contains("itunes"))
+            return "musica";
+
+        if (sourceText.Contains("meme"))
+            return "memes";
+
+        if (sourceText.Contains("museum") || sourceText.Contains("museo"))
+            return "imagenes";
+
+        if (sourceText.Contains("tvmaze") || sourceText.Contains("serie"))
+            return "entretenimiento";
+
         if (sourceText.Contains("news") || sourceText.Contains("noticia"))
             return "noticias";
 
@@ -182,21 +239,30 @@ internal static class ContentParserUtilities
         if (text == "image" || text == "photo" || text.StartsWith("image/"))
             return MediaTypes.Image;
         if (text == "gif") return MediaTypes.Gif;
-        if (text == "video" || text == "movie") return MediaTypes.Video;
-        if (text == "audio" || text == "podcast" || text.StartsWith("audio/"))
+        if (text == "video" || text == "movie" || text == "music-video" || text.StartsWith("video/"))
+            return MediaTypes.Video;
+        if (text == "audio" || text == "podcast" || text == "song" || text.StartsWith("audio/"))
             return MediaTypes.Audio;
 
         if (!string.IsNullOrWhiteSpace(url))
         {
+            // Solo se mira la ruta: después de la extensión puede venir ?algo=1
             string path = url.ToLowerInvariant();
-            if (path.EndsWith(".jpg") || path.EndsWith(".jpeg") || path.EndsWith(".png")
-                || path.EndsWith(".webp")) return MediaTypes.Image;
+            if (Uri.TryCreate(url, UriKind.Absolute, out Uri? uri))
+                path = uri.AbsolutePath.ToLowerInvariant();
+
+            if (EndsWithAny(path, ".jpg", ".jpeg", ".png", ".webp", ".avif")) return MediaTypes.Image;
             if (path.EndsWith(".gif")) return MediaTypes.Gif;
-            if (path.EndsWith(".mp4") || path.EndsWith(".webm")) return MediaTypes.Video;
-            if (path.EndsWith(".mp3") || path.EndsWith(".wav")) return MediaTypes.Audio;
+            if (EndsWithAny(path, ".mp4", ".m4v", ".webm", ".ogv")) return MediaTypes.Video;
+            if (EndsWithAny(path, ".mp3", ".m4a", ".aac", ".wav", ".ogg", ".oga")) return MediaTypes.Audio;
         }
 
         return MediaTypes.Text;
+    }
+
+    private static bool EndsWithAny(string text, params string[] endings)
+    {
+        return endings.Any(ending => text.EndsWith(ending, StringComparison.Ordinal));
     }
 
     public static string PlainText(string? html)

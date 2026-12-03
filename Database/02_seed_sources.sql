@@ -1,4 +1,4 @@
--- Fuentes reales para probar los tres parsers. Solo inserta las que todavía no existen.
+﻿-- Fuentes reales para probar los tres parsers. Solo inserta las que todavía no existen.
 
 USE JasonDb;
 GO
@@ -38,6 +38,27 @@ IF NOT EXISTS (SELECT 1 FROM Sources WHERE Url = 'https://api.nasa.gov/planetary
 IF NOT EXISTS (SELECT 1 FROM Sources WHERE Url = 'https://export.arxiv.org/api/query?search_query=all:computer&start=0&max_results=20')
     INSERT INTO Sources (Url, Name, Description, ComponentType, RequiresSecret)
     VALUES ('https://export.arxiv.org/api/query?search_query=all:computer&start=0&max_results=20', 'arXiv', 'Artículos científicos de computación (Atom XML)', 'feed', 0);
+
+-- Fuentes con imágenes, audio y memes, todas gratis y sin API key.
+IF NOT EXISTS (SELECT 1 FROM Sources WHERE Url = 'https://api.tvmaze.com/shows?page=1')
+    INSERT INTO Sources (Url, Name, Description, ComponentType, RequiresSecret)
+    VALUES ('https://api.tvmaze.com/shows?page=1', N'TVMaze', N'Series de televisión (JSON)', 'api', 0);
+
+IF NOT EXISTS (SELECT 1 FROM Sources WHERE Url = 'https://openaccess-api.clevelandart.org/api/artworks/?has_image=1&limit=20')
+    INSERT INTO Sources (Url, Name, Description, ComponentType, RequiresSecret)
+    VALUES ('https://openaccess-api.clevelandart.org/api/artworks/?has_image=1&limit=20', N'Cleveland Museum of Art', N'Obras de arte del museo (JSON)', 'api', 0);
+
+IF NOT EXISTS (SELECT 1 FROM Sources WHERE Url = 'https://itunes.apple.com/search?term=jazz&media=music&limit=20')
+    INSERT INTO Sources (Url, Name, Description, ComponentType, RequiresSecret)
+    VALUES ('https://itunes.apple.com/search?term=jazz&media=music&limit=20', N'iTunes Music', N'Canciones con vista previa de audio (JSON)', 'api', 0);
+
+IF NOT EXISTS (SELECT 1 FROM Sources WHERE Url = 'https://api.imgflip.com/get_memes')
+    INSERT INTO Sources (Url, Name, Description, ComponentType, RequiresSecret)
+    VALUES ('https://api.imgflip.com/get_memes', N'Imgflip', N'Plantillas de memes (JSON)', 'api', 0);
+
+IF NOT EXISTS (SELECT 1 FROM Sources WHERE Url = 'https://dev.to/api/articles?per_page=20')
+    INSERT INTO Sources (Url, Name, Description, ComponentType, RequiresSecret)
+    VALUES ('https://dev.to/api/articles?per_page=20', N'Dev.to', N'Artículos de tecnología y programación (JSON)', 'api', 0);
 
 -- La N indica a SQL Server que estos textos son Unicode y conserva correctamente las tildes.
 UPDATE Sources SET Name = N'Spaceflight News', Description = N'Noticias del espacio (JSON)'
