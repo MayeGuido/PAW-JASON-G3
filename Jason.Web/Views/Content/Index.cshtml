@@ -62,9 +62,19 @@ else
                     <time datetime="@item.CreatedAt.ToString("yyyy-MM-dd")">@item.CreatedAt.ToString("d MMM yyyy", es)</time>
                 </div>
 
-                @if (card.SafeThumbnail is string thumbnail)
+                @if (card.VideoUrl is string video)
+                {
+                    <video class="jx-item-thumb jx-media-video" src="@video" poster="@card.SafeThumbnail" controls
+                           preload="@(card.SafeThumbnail is null ? "metadata" : "none")" aria-label="@item.Title"></video>
+                }
+                else if (card.SafeThumbnail is string thumbnail)
                 {
                     <img class="jx-item-thumb" src="@thumbnail" alt="@item.Title" loading="lazy" referrerpolicy="no-referrer" />
+                }
+
+                @if (card.AudioUrl is string audio)
+                {
+                    <audio class="jx-media-audio" src="@audio" controls preload="none" aria-label="@item.Title"></audio>
                 }
 
                 <h2>

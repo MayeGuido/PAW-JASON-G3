@@ -51,7 +51,8 @@ else
                     @if (isAdmin)
                     {
                         <form asp-action="Delete" method="post" class="jx-inline"
-                              onsubmit="return confirm('¿Eliminar la fuente @source.Name?');">
+                              data-confirm="¿Eliminar la fuente @source.Name? También se borrarán todas las fichas guardadas de esta fuente."
+                              onsubmit="return confirm(this.dataset.confirm);">
                             <input type="hidden" name="id" value="@source.Id" />
                             <button type="submit" class="jx-btn jx-btn-danger jx-btn-sm">Eliminar</button>
                         </form>

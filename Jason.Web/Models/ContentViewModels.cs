@@ -53,6 +53,19 @@ public class ContentCardViewModel
     public string? SafeUrl => ToSafeUrl(Item.Url);
     public string? SafeThumbnail => ToSafeUrl(Item.Thumbnail);
 
+    // Hay reproductor solo cuando la url apunta directo al archivo y no a una página web
+    public string? AudioUrl => PlayableUrl(MediaTypes.Audio, ".mp3", ".m4a", ".aac", ".ogg", ".oga", ".wav");
+    public string? VideoUrl => PlayableUrl(MediaTypes.Video, ".mp4", ".m4v", ".webm", ".ogv");
+
+    private string? PlayableUrl(string mediaType, params string[] extensions)
+    {
+        if (!string.Equals(Item.MediaType, mediaType, StringComparison.OrdinalIgnoreCase) || SafeUrl is not string url)
+            return null;
+
+        string path = new Uri(url).AbsolutePath;
+        return extensions.Any(extension => path.EndsWith(extension, StringComparison.OrdinalIgnoreCase)) ? url : null;
+    }
+
     // Descripción sin etiquetas HTML y recortada para que las tarjetas queden parejas
     public string? ShortDescription
     {
