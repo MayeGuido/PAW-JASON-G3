@@ -70,6 +70,11 @@ builder.Services.AddHttpClient("Feed", client =>
 {
     client.Timeout = TimeSpan.FromSeconds(10);
 });
+builder.Services.AddHttpClient("Translate", client =>
+{
+    client.BaseAddress = new Uri("https://api.mymemory.translated.net/");
+    client.Timeout = TimeSpan.FromSeconds(8);
+});
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Falta la cadena de conexión DefaultConnection en appsettings.");
@@ -171,6 +176,7 @@ builder.Services.AddScoped<IFeedService, FeedService>();
 builder.Services.AddScoped<IItemService, ItemService>();
 
 builder.Services.AddScoped<IExchangeService, ExchangeService>();
+builder.Services.AddScoped<ITranslationService, TranslationService>();
 
 // Parsers (Strategy + Factory)
 builder.Services.AddSingleton<IContentParser, JsonContentParser>();

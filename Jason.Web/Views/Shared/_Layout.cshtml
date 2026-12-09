@@ -1,4 +1,5 @@
-﻿@{
+﻿@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
     string Active(string name) => string.Equals(controller, name, StringComparison.OrdinalIgnoreCase) ? "on" : "";
     var userName = User.Identity?.Name ?? string.Empty;
@@ -9,6 +10,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="jx-token" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
     <title>@ViewData["Title"] - Jason</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -33,6 +35,10 @@
             }
         </nav>
         <div class="jx-user">
+            <button type="button" id="jx-mic" class="jx-mic" aria-pressed="false" aria-controls="jx-voice" title="Comandos de voz">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 0 0-7 0v6A3.5 3.5 0 0 0 12 15Zm6-3.5a1 1 0 1 1 2 0 8 8 0 0 1-7 7.94V22a1 1 0 1 1-2 0v-2.56a8 8 0 0 1-7-7.94 1 1 0 1 1 2 0 6 6 0 0 0 12 0Z"/></svg>
+                <span class="visually-hidden">Comandos de voz</span>
+            </button>
             @if (User.Identity?.IsAuthenticated == true)
             {
                 <span class="jx-pill"><b>@initial</b>@userName, @(User.IsInRole(Roles.Admin) ? "Admin" : "Usuario")</span>
@@ -60,6 +66,31 @@
         </footer>
     }
 
+    <aside id="jx-voice" class="jx-voice" aria-label="Comandos de voz" hidden>
+        <div class="jx-voice-head">
+            <h2>Habla con Jason</h2>
+            <button type="button" id="jx-voice-close" class="jx-btn jx-btn-out jx-btn-sm">Cerrar</button>
+        </div>
+        <p id="jx-voice-status" class="jx-voice-status" role="status"></p>
+        <p id="jx-voice-heard" class="jx-voice-heard" hidden></p>
+        <form id="jx-voice-form" class="jx-voice-form" autocomplete="off">
+            <label for="jx-voice-text" class="visually-hidden">Escribir un comando</label>
+            <input id="jx-voice-text" class="jx-input" placeholder="O escribe el comando" />
+            <button type="submit" class="jx-btn jx-btn-sm">Enviar</button>
+        </form>
+        <ul class="jx-voice-list">
+            <li><b>Traduce</b> pone las fichas en español</li>
+            <li><b>Léeme</b> dice la ficha en voz alta</li>
+            <li><b>Siguiente</b> pasa a la otra ficha y la lee</li>
+            <li><b>Guarda esta</b> guarda la ficha marcada</li>
+            <li><b>Muestra audio</b>, imágenes, videos o todo</li>
+            <li><b>Muestra noticias</b>, ciencia o libros</li>
+            <li><b>Muestra guardados</b> o desde las fuentes</li>
+            <li><b>Ve a configuración</b>, fuentes, importar o inicio</li>
+            <li><b>Silencio</b> detiene la lectura</li>
+        </ul>
+    </aside>
+
     <div class="jx-cursor-dot" aria-hidden="true"></div>
     <div class="jx-cursor-ring" aria-hidden="true"></div>
 
@@ -67,6 +98,8 @@
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/translate.js" asp-append-version="true"></script>
+    <script src="~/js/voice.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

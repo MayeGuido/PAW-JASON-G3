@@ -17,4 +17,5 @@ public class ApiException : Exception
     public static ApiException NotFound(string message) => new(StatusCodes.Status404NotFound, "No encontrado", message);
     public static ApiException Conflict(string message) => new(StatusCodes.Status409Conflict, "Conflicto", message);
     public static ApiException Locked(string message) => new(StatusCodes.Status423Locked, "Cuenta bloqueada", message);
+    public static ApiException Unavailable(string message) => new(StatusCodes.Status503ServiceUnavailable, "Servicio no disponible", message);
 }
