@@ -18,6 +18,13 @@ public class ContentViewModel
 
     public int SavedCount { get; set; }
 
+    // Filtro por fuente (viene del globo 3D: "Ver todas sus fichas"). Null = todas.
+    public int? Source { get; set; }
+    public string? SourceName { get; set; }
+
+    // De dónde viene cada fuente ("Montreal, Canadá"), por id de fuente. Sale del mapa.
+    public Dictionary<int, string> Places { get; set; } = new();
+
     // Se pidieron los guardados pero no hay ninguno: se muestran las fichas de las fuentes
     public bool FellBackToFeed { get; set; }
 

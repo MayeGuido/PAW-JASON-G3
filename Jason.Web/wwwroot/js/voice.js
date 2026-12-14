@@ -227,6 +227,36 @@
         go(url);
     }
 
+    // ---------- Globo 3D (pantalla Mapa, js/globe.js) ----------
+
+    function flyTo(name) {
+        if (!window.JasonGlobe) {
+            go('/Map');
+            return;
+        }
+        var found = window.JasonGlobe.focus(name);
+        say(found ? 'Volando a ' + found + '.' : 'No encontré ' + name + ' en el mapa.');
+    }
+
+    function globeTour() {
+        if (!window.JasonGlobe) {
+            sessionStorage.setItem('jx-tour', '1');
+            go('/Map');
+            return;
+        }
+        window.JasonGlobe.tour();
+    }
+
+    // El recorrido habla solo: mientras dura se deja de escuchar para que Jason no se oiga a sí mismo
+    document.addEventListener('jx-globe-tour', function () {
+        if (panel.hidden) {
+            return;
+        }
+        listening = false;
+        stopRecognition();
+        statusLine.textContent = 'Recorrido guiado. Toca Detener recorrido o escribe silencio para parar.';
+    });
+
     // ---------- Comandos ----------
 
     function normalize(text) {
@@ -238,7 +268,13 @@
     }
 
     var commands = [
-        [/^(para|para ya|alto|detente|detener|silencio|callate|basta|stop)$/, function () { silence(); statusLine.textContent = 'En silencio.'; }],
+        [/^(para|para ya|alto|detente|detener|silencio|callate|basta|stop)$/, function () {
+            if (window.JasonGlobe) {
+                window.JasonGlobe.stop();
+            }
+            silence();
+            statusLine.textContent = 'En silencio.';
+        }],
         [/\b(ayuda|comandos|que puedo decir)\b/, function () { say('Puedes decir: traduce, léeme, siguiente, guarda esta, muestra audio, o ve a configuración.'); }],
         [/(original|en ingles|quita.* traduccion)/, function () { window.JasonTranslate.setActive(false); say('Mostrando el idioma original.'); }],
         [/\btradu/, function () {
@@ -256,6 +292,10 @@
         [/^(guarda|guardar|guardala|guardame)\b/, save],
         [/\bguardad/, function () { go(contentUrl({ tab: 'saved', type: null, cat: null })); }],
         [/(desde las fuentes|en vivo|contenido nuevo)/, function () { go(contentUrl({ tab: 'feed', type: null, cat: null })); }],
+        // Globo 3D: van antes de "ve a configuración" para que "gira a nasa" no se confunda
+        [/\b(gira|girar|viaja|vuela|llevame|lleva el globo) (a|hacia|al|por) (.+)$/, function (command) { flyTo(command.replace(/^.*?\b(gira|girar|viaja|vuela|llevame|lleva el globo) (a|hacia|al|por) /, '')); }],
+        [/\b(recorrido|tour|paseo)\b/, function () { globeTour(); }],
+        [/\b(mapa|globo)\b/, function () { go('/Map'); }],
         [/\b(configuracion|ajustes)\b/, function () { openPage('/Settings', 'configuración', true); }],
         [/\bimportar\b/, function () { openPage('/Exchange/Import', 'importar', true); }],
         [/\b(inicio|pagina principal)\b/, function () { go('/'); }],
@@ -287,7 +327,7 @@
 
         var match = commands.filter(function (entry) { return entry[0].test(command); })[0];
         if (match) {
-            match[1]();
+            match[1](command);
         } else {
             say('No entendí. Di ayuda para ver los comandos.');
         }
@@ -413,4 +453,12 @@
     if (sessionStorage.getItem('jx-voice') === '1') {
         open();
     }
+
+    // "Recorrido" dicho desde otra pantalla: empieza cuando el globo ya cargó
+    window.addEventListener('load', function () {
+        if (sessionStorage.getItem('jx-tour') === '1' && window.JasonGlobe) {
+            sessionStorage.removeItem('jx-tour');
+            window.setTimeout(globeTour, 1200);
+        }
+    });
 })();

@@ -1,5 +1,12 @@
 @* Formulario para agregar una fuente. Solo lo ve el Admin. El modelo dice a qué pantalla volver: "content" o "sources". *@
 @model string
+@if (TempData["NewSourceId"] is int newSourceId)
+{
+    <div class="jx-source-note jx-filter-note">
+        <span><b>@TempData["NewSourceName"]</b> ya está en el mapa.</span>
+        <a asp-controller="Map" asp-action="Index" asp-route-source="@newSourceId" asp-route-nueva="true">Verla llegar al globo</a>
+    </div>
+}
 @if (User.IsInRole(Roles.Admin))
 {
     <section class="jx-source-admin" aria-labelledby="add-source-title">

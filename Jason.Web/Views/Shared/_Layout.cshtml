@@ -25,6 +25,7 @@
             <a class="@Active("Home")" asp-controller="Home" asp-action="Index">Inicio</a>
             <a class="@Active("Content")" asp-controller="Content" asp-action="Index">Contenido</a>
             <a class="@Active("Sources")" asp-controller="Sources" asp-action="Index">Fuentes</a>
+            <a class="@Active("Map")" asp-controller="Map" asp-action="Index">Mapa</a>
             @if (User.Identity?.IsAuthenticated == true)
             {
                 <a class="@Active("Exchange")" asp-controller="Exchange" asp-action="Import">Importar</a>
@@ -87,6 +88,9 @@
             <li><b>Muestra noticias</b>, ciencia o libros</li>
             <li><b>Muestra guardados</b> o desde las fuentes</li>
             <li><b>Ve a configuración</b>, fuentes, importar o inicio</li>
+            <li><b>Muestra el mapa</b> abre el globo 3D</li>
+            <li><b>Gira a NASA</b> lleva el globo a esa fuente o país</li>
+            <li><b>Recorrido</b> visita y narra cada fuente del globo</li>
             <li><b>Silencio</b> detiene la lectura</li>
         </ul>
     </aside>
@@ -101,5 +105,8 @@
     <script src="~/js/translate.js" asp-append-version="true"></script>
     <script src="~/js/voice.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
+    @* Avisos en vivo (SignalR). En Razor la arroba de la dirección se escribe doble *@
+    <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@8.0.7/dist/browser/signalr.min.js"></script>
+    <script src="~/js/live.js" asp-append-version="true"></script>
 </body>
 </html>

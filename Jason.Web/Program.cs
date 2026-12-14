@@ -1,3 +1,4 @@
+using Jason.Web.Hubs;
 using Jason.Web.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
@@ -43,6 +44,10 @@ builder.Services.AddHttpClient<IJasonApiClient, JasonApiClient>(client =>
     })
     .AddHttpMessageHandler<AccessTokenHandler>();
 
+// Avisos en tiempo real: cuando se agrega o importa una fuente, aparece en todas las pantallas abiertas
+builder.Services.AddSignalR();
+builder.Services.AddScoped<ILiveNotifier, LiveNotifier>();
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
@@ -60,5 +65,6 @@ app.UseAuthorization();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
+app.MapHub<LiveHub>("/hubs/live");
 
 app.Run();

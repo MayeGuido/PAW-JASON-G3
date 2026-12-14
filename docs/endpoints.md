@@ -21,6 +21,7 @@ Las rutas marcadas con acceso distinto de "Público" necesitan el token JWT en e
 | DELETE | `/api/settings/secrets/{key}` | Admin | Elimina un secret | hecho |
 | GET | `/api/feed` | Público | Trae y parsea el contenido de las fuentes, sin guardar. Usa cache | hecho |
 | POST | `/api/translate` | Público | Traduce textos al español (hasta 130 a la vez) con un traductor gratuito y cache | hecho |
+| GET | `/api/map/sources` | Público | Ubicación (país, ciudad, latitud y longitud) del servidor de cada fuente, para el globo 3D. Usa ip-api.com con cache de un día | hecho |
 | GET | `/api/items` | Público | Lista los items guardados | hecho |
 | POST | `/api/items` | Con sesión | Guarda un item elegido | hecho |
 | GET | `/api/items/{id}/export` | Con sesión | Descarga el item como archivo JSON (formato común). Quita claves de la URL y valida contra el schema | hecho |

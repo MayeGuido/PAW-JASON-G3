@@ -75,6 +75,12 @@ builder.Services.AddHttpClient("Translate", client =>
     client.BaseAddress = new Uri("https://api.mymemory.translated.net/");
     client.Timeout = TimeSpan.FromSeconds(8);
 });
+// Ubicación de los servidores de las fuentes para el globo 3D (el plan gratuito solo funciona con http)
+builder.Services.AddHttpClient("Geo", client =>
+{
+    client.BaseAddress = new Uri("http://ip-api.com/");
+    client.Timeout = TimeSpan.FromSeconds(8);
+});
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Falta la cadena de conexión DefaultConnection en appsettings.");
@@ -177,6 +183,7 @@ builder.Services.AddScoped<IItemService, ItemService>();
 
 builder.Services.AddScoped<IExchangeService, ExchangeService>();
 builder.Services.AddScoped<ITranslationService, TranslationService>();
+builder.Services.AddScoped<IMapService, MapService>();
 
 // Parsers (Strategy + Factory)
 builder.Services.AddSingleton<IContentParser, JsonContentParser>();

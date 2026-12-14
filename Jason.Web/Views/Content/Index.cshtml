@@ -10,9 +10,9 @@
 <div class="jx-content-bar">
     <div class="jx-tabs" role="tablist" aria-label="Origen de las fichas">
         <a class="@(Model.Tab == "feed" ? "on" : "")" role="tab"
-           asp-action="Index" asp-route-tab="feed" asp-route-type="@Model.Type">Desde las fuentes</a>
+           asp-action="Index" asp-route-tab="feed" asp-route-type="@Model.Type" asp-route-source="@Model.Source">Desde las fuentes</a>
         <a class="@(Model.Tab == "saved" ? "on" : "")" role="tab"
-           asp-action="Index" asp-route-tab="saved" asp-route-type="@Model.Type">Guardados (@Model.SavedCount)</a>
+           asp-action="Index" asp-route-tab="saved" asp-route-type="@Model.Type" asp-route-source="@Model.Source">Guardados (@Model.SavedCount)</a>
     </div>
 
     <div class="jx-chips" aria-label="Filtrar por tipo">
@@ -20,7 +20,7 @@
         @foreach (var (value, label) in Jason.Web.Models.ContentViewModel.Types)
         {
             <a class="jx-chip @(Model.Type == value ? "on" : "")"
-               asp-action="Index" asp-route-tab="@Model.Tab" asp-route-type="@value">@label</a>
+               asp-action="Index" asp-route-tab="@Model.Tab" asp-route-type="@value" asp-route-source="@Model.Source">@label</a>
         }
     </div>
 
@@ -30,6 +30,15 @@
 @if (Model.FellBackToFeed)
 {
     <div class="jx-source-note">Todavía no hay fichas guardadas, así que te mostramos las que traen las fuentes.</div>
+}
+
+@if (Model.Source is int filterSource)
+{
+    <div class="jx-source-note jx-filter-note">
+        <span>Mostrando solo las fichas de <b>@(Model.SourceName ?? "esta fuente")</b>.</span>
+        <a asp-action="Index" asp-route-tab="@Model.Tab" asp-route-type="@Model.Type">Ver todas</a>
+        <a asp-controller="Map" asp-action="Index" asp-route-source="@filterSource">Verla en el mapa</a>
+    </div>
 }
 
 @if (Model.Error is string error)
@@ -63,6 +72,15 @@ else
                     <span>@card.SourceName</span>
                     <time datetime="@item.CreatedAt.ToString("yyyy-MM-dd")">@item.CreatedAt.ToString("d MMM yyyy", es)</time>
                 </div>
+
+                @if (Model.Places.TryGetValue(card.SourceId, out var place))
+                {
+                    <a class="jx-item-place" asp-controller="Map" asp-action="Index" asp-route-source="@card.SourceId"
+                       title="Ver @card.SourceName en el mapa">
+                        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>
+                        Viene de @place
+                    </a>
+                }
 
                 @if (card.VideoUrl is string video)
                 {

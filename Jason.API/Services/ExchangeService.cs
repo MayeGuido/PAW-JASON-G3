@@ -5,6 +5,7 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Jason.API.Exceptions;
 using Jason.DataAccess.Repositories;
+using Jason.Models.Constants;
 using Jason.Models.Dtos;
 using Jason.Models.Entities;
 using Jason.Models.Exchange;
@@ -186,7 +187,7 @@ public class ExchangeService : IExchangeService
 
         foreach (var exportSource in export.Sources)
         {
-            var sourceId = await FindOrCreateSourceAsync(exportSource, result, preview);
+            var sourceId = await FindOrCreateSourceAsync(exportSource, export.ExportedBy, result, preview);
 
             foreach (var item in exportSource.Items)
             {
@@ -222,7 +223,8 @@ public class ExchangeService : IExchangeService
     // La fuente se busca por su URL (sin importar mayúsculas ni la barra final) y, si no aparece,
     // por su nombre: otro grupo puede escribir la misma API con una URL un poco distinta.
     // Si no existe, se crea. En la vista previa no se crea nada: se devuelve null y solo se anota.
-    private async Task<int?> FindOrCreateSourceAsync(ExportSource exportSource, ImportResultDto result, bool preview)
+    // Una fuente nueva queda marcada con el grupo que hizo el archivo (exportedBy), para mostrarla aparte en el mapa.
+    private async Task<int?> FindOrCreateSourceAsync(ExportSource exportSource, string? exportedBy, ImportResultDto result, bool preview)
     {
         var url = exportSource.Url?.Trim() ?? string.Empty;
         var name = exportSource.Name.Trim();
@@ -238,7 +240,7 @@ public class ExchangeService : IExchangeService
         {
             Name = Truncate(exportSource.Name.Trim(), 200),
             Url = Truncate(url, 500),
-            Description = exportSource.Description is null ? null : Truncate(exportSource.Description.Trim(), 500),
+            Description = Truncate(SourceOrigin.Describe(exportedBy, exportSource.Description), 500),
             ComponentType = exportSource.ComponentType is "widget" or "api" or "feed" ? exportSource.ComponentType : "api",
             RequiresSecret = exportSource.RequiresSecret ?? false
         };

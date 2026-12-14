@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Fuentes";
     var isAdmin = User.IsInRole(Roles.Admin);
+    var places = ViewBag.Places as Dictionary<int, string> ?? new Dictionary<int, string>();
 }
 <div class="jx-source-heading">
     <div>
@@ -41,6 +42,14 @@ else
                     @source.Url
                 </a>
 
+                @if (places.TryGetValue(source.Id, out var place))
+                {
+                    <a class="jx-item-place" asp-controller="Map" asp-action="Index" asp-route-source="@source.Id" title="Ver @source.Name en el mapa">
+                        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>
+                        Servidor en @place
+                    </a>
+                }
+
                 <div class="jx-source-meta">
                     <span>@source.ComponentType.ToUpperInvariant()</span>
                     <span>@(source.RequiresSecret ? "Requiere secret" : "Sin secret")</span>
@@ -54,6 +63,7 @@ else
                               data-confirm="¿Eliminar la fuente @source.Name? También se borrarán todas las fichas guardadas de esta fuente."
                               onsubmit="return confirm(this.dataset.confirm);">
                             <input type="hidden" name="id" value="@source.Id" />
+                            <input type="hidden" name="name" value="@source.Name" />
                             <button type="submit" class="jx-btn jx-btn-danger jx-btn-sm">Eliminar</button>
                         </form>
                     }

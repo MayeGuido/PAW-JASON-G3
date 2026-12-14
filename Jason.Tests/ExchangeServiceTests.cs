@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Jason.API.Exceptions;
 using Jason.API.Services;
+using Jason.Models.Constants;
 using Jason.Models.Entities;
 using Jason.Models.Exchange;
 using Jason.Tests.Fakes;
@@ -110,6 +111,24 @@ public class ExchangeServiceTests
         Assert.Equal(new[] { "GIPHY" }, result.CreatedSources);
         Assert.Contains(_sources.Data, s => s.Name == "GIPHY" && s.Url == "https://api.giphy.com/v1/gifs/trending");
         Assert.Equal(3, _items.Data.Count);
+    }
+
+    [Fact]
+    public async Task Import_FuenteNueva_QuedaMarcadaConElGrupoQueHizoElArchivo()
+    {
+        await _service.ImportAsync(File(OtherGroupFile()), preview: false);
+
+        var giphy = _sources.Data.Single(s => s.Name == "GIPHY");
+        Assert.Equal("Grupo 9", SourceOrigin.ImportedFrom(giphy.Description));
+    }
+
+    [Fact]
+    public async Task Import_ArchivoSinExportedBy_QuedaComoOtroGrupo()
+    {
+        await _service.ImportAsync(File(FileWith(ItemJson("a1", "Uno", "noticias", "text"))), preview: false);
+
+        var source = _sources.Data.Single(s => s.Name == "Otra fuente");
+        Assert.Equal("otro grupo", SourceOrigin.ImportedFrom(source.Description));
     }
 
     [Fact]

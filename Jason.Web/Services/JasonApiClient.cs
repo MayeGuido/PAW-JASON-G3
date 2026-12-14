@@ -25,6 +25,9 @@ public interface IJasonApiClient
     Task<DashboardExport> GetFeedAsync();
     Task<IReadOnlyList<SourceItemDto>> GetItemsAsync();
     Task<TranslateResponseDto> TranslateAsync(TranslateRequestDto dto);
+
+    // Globo 3D: dónde está el servidor de cada fuente
+    Task<IReadOnlyList<SourceLocationDto>> GetSourceLocationsAsync();
     Task<SourceItemDto> SaveItemAsync(SaveItemDto dto);
 
     // Descargar e importar archivos JSON del formato común
@@ -79,6 +82,9 @@ public class JasonApiClient : IJasonApiClient
 
     public async Task<TranslateResponseDto> TranslateAsync(TranslateRequestDto dto) =>
         await SendAsync<TranslateResponseDto>(await _http.PostAsJsonAsync("api/translate", dto));
+
+    public async Task<IReadOnlyList<SourceLocationDto>> GetSourceLocationsAsync() =>
+        await GetAsync<List<SourceLocationDto>>("api/map/sources");
 
     public async Task<IReadOnlyList<SourceItemDto>> GetItemsAsync() =>
         await GetAsync<List<SourceItemDto>>("api/items");

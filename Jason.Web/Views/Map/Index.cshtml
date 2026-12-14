@@ -1,0 +1,83 @@
+@model Jason.Web.Models.MapViewModel
+@{
+    ViewData["Title"] = "Mapa";
+    ViewData["Wide"] = true;
+}
+
+<section class="jx-map" aria-labelledby="jx-map-title">
+    <div class="jx-map-stage">
+        <div class="jx-map-head">
+            <p class="jx-eyebrow">Mapa en vivo</p>
+            <h1 id="jx-map-title">¿De dónde viene tu contenido?</h1>
+            <p class="jx-map-lead">Cada punto es el servidor de una fuente. Los arcos muestran el viaje de la información hasta Costa Rica.</p>
+
+            <dl class="jx-map-stats">
+                <div><dt>Fuentes</dt><dd data-stat="sources">@Model.Points.Count</dd></div>
+                <div><dt>Ubicadas</dt><dd data-stat="located">@Model.LocatedCount</dd></div>
+                <div><dt>Países</dt><dd data-stat="countries">@Model.CountryCount</dd></div>
+                <div><dt>Importadas</dt><dd data-stat="imported">@Model.ImportedCount</dd></div>
+            </dl>
+
+            <ul class="jx-map-legend" aria-label="Qué significa cada color">
+                <li><span class="jx-dot-ours" aria-hidden="true"></span>Agregadas por nuestro Admin</li>
+                <li><span class="jx-dot-imported" aria-hidden="true"></span>Importadas de otros grupos</li>
+                <li><span class="jx-dot-home" aria-hidden="true"></span>Costa Rica</li>
+            </ul>
+
+            <div class="jx-map-actions">
+                <button type="button" id="jx-map-tour" class="jx-btn jx-btn-sm" aria-pressed="false">Recorrido guiado</button>
+                <button type="button" id="jx-map-spin" class="jx-btn jx-btn-out jx-btn-sm jx-map-ghost" aria-pressed="true">Pausar giro</button>
+            </div>
+        </div>
+
+        <div id="jx-globe" class="jx-globe" role="img" aria-label="Globo terráqueo con la ubicación de cada fuente"
+             data-focus="@Model.FocusSourceId" data-new="@(Model.IsNew ? "1" : "0")"></div>
+        <p id="jx-globe-fallback" class="jx-globe-fallback" hidden>
+            Este navegador no puede dibujar el globo 3D. La lista de la derecha tiene la misma información.
+        </p>
+    </div>
+
+    <aside class="jx-map-panel" aria-label="Fuentes en el mapa">
+        @if (Model.Error is string error)
+        {
+            <div class="jx-alert jx-alert-err" role="alert">@error</div>
+        }
+        else if (!Model.Points.Any())
+        {
+            <div class="jx-source-note">Todavía no hay fuentes. Cuando el Admin agregue una, aparecerá en el globo.</div>
+        }
+        else
+        {
+            <div id="jx-map-detail" class="jx-map-detail" aria-live="polite">
+                <p class="jx-eyebrow">Elige una fuente</p>
+                <p class="jx-muted">Haz clic en un punto del globo o en la lista. También puedes decir “gira a” y el nombre de la fuente.</p>
+            </div>
+
+            <h2 class="jx-map-list-title">Fuentes</h2>
+            <ul class="jx-map-list">
+                @foreach (var point in Model.Points)
+                {
+                    <li>
+                        <button type="button" class="jx-map-source" data-source-id="@point.SourceId" @(point.Found ? "" : "disabled")>
+                            <span class="jx-map-source-name">@point.Name</span>
+                            <span class="jx-map-source-place">
+                                @(point.Found ? string.Join(", ", new[] { point.City, point.Country }.Where(t => !string.IsNullOrWhiteSpace(t))) : "Sin ubicar")
+                            </span>
+                            @if (point.ImportedFrom is string group)
+                            {
+                                <span class="jx-map-tag">Importada de @group</span>
+                            }
+                        </button>
+                    </li>
+                }
+            </ul>
+        }
+    </aside>
+</section>
+
+<script type="application/json" id="jx-map-data">@Json.Serialize(Model.Points)</script>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/globe.gl@2.46.2/dist/globe.gl.min.js"></script>
+    <script src="~/js/globe.js" asp-append-version="true"></script>
+}

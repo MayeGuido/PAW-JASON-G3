@@ -1,4 +1,5 @@
-﻿@{
+﻿@model Jason.Web.Models.HomeMapViewModel?
+@{
     ViewData["Title"] = "Inicio";
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
 }
@@ -66,3 +67,28 @@
         <p>Descarga una ficha como JSON y súbela en la app de cualquier otro grupo.</p>
     </div>
 </section>
+
+@if (Model is not null)
+{
+    <section class="jx-home-map" aria-labelledby="jx-home-map-title">
+        <div class="jx-home-map-copy">
+            <p class="jx-eyebrow">Mapa en vivo</p>
+            <h2 id="jx-home-map-title">Tu contenido recorre @Model.TotalKm.ToString("N0", new System.Globalization.CultureInfo("es-CR")) km para llegar a Costa Rica</h2>
+            <p>Jason trae fichas de @Model.SourceCount @(Model.SourceCount == 1 ? "fuente" : "fuentes") con servidores en @Model.CountryCount @(Model.CountryCount == 1 ? "país" : "países"). Míralas en un globo 3D y escucha el recorrido guiado.</p>
+            <a class="jx-btn" asp-controller="Map" asp-action="Index">Abrir el mapa</a>
+        </div>
+        <a class="jx-mini-globe-link" asp-controller="Map" asp-action="Index" aria-label="Abrir el mapa de fuentes">
+            <div id="jx-mini-globe" class="jx-mini-globe"></div>
+        </a>
+    </section>
+
+    <script type="application/json" id="jx-mini-data">@Json.Serialize(Model.Points)</script>
+}
+
+@section Scripts {
+    @if (Model is not null)
+    {
+        <script src="https://cdn.jsdelivr.net/npm/globe.gl@2.46.2/dist/globe.gl.min.js"></script>
+        <script src="~/js/mini-globe.js" asp-append-version="true"></script>
+    }
+}

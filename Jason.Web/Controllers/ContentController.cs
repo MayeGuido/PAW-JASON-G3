@@ -23,10 +23,11 @@ public class ContentController : Controller
         _logger = logger;
     }
 
-    public async Task<IActionResult> Index(string? tab, string? type)
+    public async Task<IActionResult> Index(string? tab, string? type, int? source)
     {
         ContentViewModel model = new();
         model.Type = NormalizeType(type);
+        model.Source = source;
 
         try
         {
@@ -54,6 +55,14 @@ public class ContentController : Controller
 
             if (model.Type != null)
                 cards = cards.Where(c => string.Equals(c.Item.MediaType, model.Type, StringComparison.OrdinalIgnoreCase)).ToList();
+
+            if (model.Source != null)
+            {
+                model.SourceName = cards.FirstOrDefault(c => c.SourceId == model.Source)?.SourceName;
+                cards = cards.Where(c => c.SourceId == model.Source).ToList();
+            }
+
+            model.Places = await LoadPlaces();
 
             model.TotalCards = cards.Count;
             model.Cards = cards.Take(MaxCards).ToList();
@@ -106,6 +115,21 @@ public class ContentController : Controller
         }
 
         return RedirectToAction(nameof(Index), new { tab = ContentViewModel.TabFeed, type = NormalizeType(type) });
+    }
+
+    // El lugar de cada fuente es un extra: si el mapa falla, las fichas se muestran igual
+    private async Task<Dictionary<int, string>> LoadPlaces()
+    {
+        try
+        {
+            IReadOnlyList<SourceLocationDto> locations = await _api.GetSourceLocationsAsync();
+            return SourcePlaces.ById(locations);
+        }
+        catch (Exception exception) when (exception is ApiClientException or HttpRequestException or TaskCanceledException)
+        {
+            _logger.LogWarning(exception, "Las fichas se mostraron sin el lugar de cada fuente");
+            return new Dictionary<int, string>();
+        }
     }
 
     private async Task<List<ContentCardViewModel>> LoadFeedCards(List<ContentCardViewModel> savedCards)

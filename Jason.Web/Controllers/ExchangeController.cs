@@ -21,12 +21,14 @@ public class ExchangeController : Controller
 
     private readonly IJasonApiClient _api;
     private readonly IMemoryCache _cache;
+    private readonly ILiveNotifier _live;
     private readonly ILogger<ExchangeController> _logger;
 
-    public ExchangeController(IJasonApiClient api, IMemoryCache cache, ILogger<ExchangeController> logger)
+    public ExchangeController(IJasonApiClient api, IMemoryCache cache, ILiveNotifier live, ILogger<ExchangeController> logger)
     {
         _api = api;
         _cache = cache;
+        _live = live;
         _logger = logger;
     }
 
@@ -128,6 +130,10 @@ public class ExchangeController : Controller
         {
             using var stream = new MemoryStream(content);
             model.Result = await _api.ImportFileAsync(stream, fileName, preview);
+
+            // Las fuentes que trajo el archivo aparecen en vivo en el globo de los demás
+            if (!preview && model.Result.CreatedSources.Count > 0)
+                await _live.SourcesAddedAsync(model.Result.CreatedSources, User.FindFirstValue(ClaimTypes.Name) ?? "Alguien");
         }
         catch (ApiClientException ex)
         {
