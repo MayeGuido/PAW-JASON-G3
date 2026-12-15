@@ -2,7 +2,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Jason.Models\Jason.Models.csproj" />
-    <ProjectReference Include="..\Jason.Architecture\Jason.Architecture.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

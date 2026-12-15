@@ -3,7 +3,7 @@ Grupo 3
 Proyecto: Jason
 
 Integrantes:
-1. [Nombre completo, cédula]
-2. [Nombre completo, cédula]
-3. [Nombre completo, cédula]
-4. [Nombre completo, cédula]
+1. Mayeli Caballero Guido
+2. Farid Araujo
+3. Fabian Ramirez
+4. Andrey Sanchez Delgado

@@ -20,7 +20,6 @@
   <ItemGroup>
     <ProjectReference Include="..\Jason.Models\Jason.Models.csproj" />
     <ProjectReference Include="..\Jason.DataAccess\Jason.DataAccess.csproj" />
-    <ProjectReference Include="..\Jason.Architecture\Jason.Architecture.csproj" />
   </ItemGroup>
 
 </Project>
